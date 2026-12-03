@@ -1,20 +1,17 @@
 @echo off
 setlocal
-rem FaceGuard Pro - local build
-rem   build.bat                -> dist\FaceGuard\FaceGuard.exe  (needs the .NET 8 Desktop Runtime)
-rem   build.bat selfcontained  -> bigger exe that runs on any Windows 10/11 x64
+rem FaceGuard Pro - local build  ->  dist\FaceGuard\FaceGuard.exe
+rem The app runs on .NET Framework 4.8 (built into Windows 10/11); building needs the .NET SDK.
 cd /d "%~dp0"
 where dotnet >nul 2>nul
 if errorlevel 1 (
-  echo .NET 8 SDK not found. Install it with:  winget install Microsoft.DotNet.SDK.8
+  echo .NET SDK not found. Install it with:  winget install Microsoft.DotNet.SDK.8
   pause
   exit /b 1
 )
-set SC=false
-if /i "%~1"=="selfcontained" set SC=true
 
 echo [1/2] Running core logic tests...
-dotnet run --project Tests\CoreTests.csproj -c Release
+dotnet run --project Tests\CoreTests.csproj -c Release -f net48
 if errorlevel 1 (
   echo Core tests failed - not building.
   pause
@@ -22,7 +19,7 @@ if errorlevel 1 (
 )
 echo.
 echo [2/2] Building FaceGuard ...
-dotnet publish FaceGuard\FaceGuard.csproj -c Release -r win-x64 --self-contained %SC% -p:PublishSingleFile=true -o dist\FaceGuard
+dotnet publish FaceGuard\FaceGuard.csproj -c Release -p:DebugType=none -p:AllowedReferenceRelatedFileExtensions=none -o dist\FaceGuard
 if errorlevel 1 (
   echo Build failed.
   pause

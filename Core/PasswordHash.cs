@@ -69,7 +69,9 @@ namespace Suite.Core
 #if NET
             return Rfc2898DeriveBytes.Pbkdf2(password, salt, iterations, HashAlgorithmName.SHA256, length);
 #else
-            return Pbkdf2Manual(password, salt, iterations, length);
+            // .NET Framework 4.7.2+: built-in PBKDF2 with SHA-256 (same result as Pbkdf2Manual, faster)
+            using (var kdf = new Rfc2898DeriveBytes(password, salt, iterations, HashAlgorithmName.SHA256))
+                return kdf.GetBytes(length);
 #endif
         }
 

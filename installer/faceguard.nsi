@@ -5,7 +5,7 @@ SetCompressor /SOLID lzma
 
 !define APP      "FaceGuard Pro"
 !ifndef VERSION
-  !define VERSION "4.0.0"  ; the GitHub workflow passes /DVERSION=x.y.z
+  !define VERSION "4.0.1"  ; the GitHub workflow passes /DVERSION=x.y.z
 !endif
 !define EXE      "FaceGuard.exe"
 !define SRC      "..\dist\app"

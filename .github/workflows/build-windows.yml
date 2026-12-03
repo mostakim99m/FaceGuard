@@ -54,14 +54,13 @@ jobs:
           "version=$v" >> $env:GITHUB_OUTPUT
           Write-Host "FaceGuard Pro $v"
 
-      - name: Core logic tests (stops the build if something is broken)
-        run: dotnet run --project Tests\CoreTests.csproj -c Release
+      - name: Core logic tests on .NET Framework 4.8 (stops the build if something is broken)
+        run: dotnet run --project Tests\CoreTests.csproj -c Release -f net48
 
-      - name: Build the app (self-contained, runs without installing .NET)
+      - name: Build the app (.NET Framework 4.8, built into Windows 10/11)
         run: |
-          dotnet publish FaceGuard\FaceGuard.csproj -c Release -r win-x64 --self-contained true `
-            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
-            -p:EnableCompressionInSingleFile=true -p:DebugType=none -o dist\app
+          dotnet publish FaceGuard\FaceGuard.csproj -c Release -p:DebugType=none `
+            -p:AllowedReferenceRelatedFileExtensions=none -o dist\app
           if ($LASTEXITCODE -ne 0) { exit 1 }
           Get-ChildItem dist\app | Format-Table Name, Length
 
@@ -103,7 +102,7 @@ jobs:
             **FaceGuard-Setup-${{ steps.ver.outputs.version }}.exe** - installer (no admin rights needed).
             **FaceGuard-Portable-${{ steps.ver.outputs.version }}.zip** - unzip anywhere and run `FaceGuard\FaceGuard.exe`.
 
-            Both run on Windows 10/11 x64 without installing .NET.
+            Runs on Windows 10/11 with the .NET Framework 4.8 that is already built in - nothing else to install.
             Windows SmartScreen may warn because the app is not code-signed: *More info > Run anyway*.
           files: |
             dist/FaceGuard-Setup-*.exe

@@ -20,6 +20,7 @@ A Windows app that locks your PC when you walk away or someone else sits down. I
 ## How to use
 
 1. Download **FaceGuard-Setup-x.y.z.exe** from Releases and run it (no admin rights needed).
+   It runs on the .NET Framework 4.8 that is built into Windows 10/11, so there is nothing else to install.
    Windows SmartScreen may warn because the app is not code-signed: **More info › Run anyway**.
 2. On first start, set an **unlock password** and an **admin password**. FaceGuard then downloads its two face models (about 37 MB, once) from the OpenCV model zoo.
 3. Click **📸 Register Face**, look at the camera and turn your head a little while it takes the shots. Then press **Start Monitoring**.
@@ -33,9 +34,9 @@ If FaceGuard reports an *OpenCvSharpExtern* error on start, install the Microsof
 
 - **On GitHub:** Actions › **Build Windows** › **Run workflow**. The Setup .exe and portable zip appear under the run's Artifacts and, with *Publish a Release* ticked, as a Release. Pushing a tag like `v4.0.1` does the same.
   The version comes from `<Version>` in `FaceGuard/FaceGuard.csproj`.
-- **On your PC:** install the .NET 8 SDK (`winget install Microsoft.DotNet.SDK.8`) and double-click `build.bat`. It runs the core tests and builds `dist\FaceGuard\FaceGuard.exe` (`build.bat selfcontained` for an exe that runs without .NET installed).
+- **On your PC:** install the .NET SDK (`winget install Microsoft.DotNet.SDK.8`) and double-click `build.bat`. It runs the core tests and builds `dist\FaceGuard\FaceGuard.exe`.
 
-Built with C# / .NET 8 (WinForms), OpenCvSharp, YuNet face detection and SFace face recognition.
+Built with C# / .NET Framework 4.8 (WinForms), OpenCvSharp, YuNet face detection and SFace face recognition.
 
 ## Privacy
 
