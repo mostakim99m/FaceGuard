@@ -38,6 +38,8 @@ If an *OpenCvSharpExtern* error appears, install the [Microsoft Visual C++ Redis
 
 Run **Actions › Build Windows › Run workflow** to build the installer and portable zip and publish a release (version from `FaceGuard/FaceGuard.csproj`). To build locally, install the .NET SDK and run `build.bat`.
 
+You can also upload a `.zip` of the updated source to the repo root (**Add file › Upload files**): it is unpacked into the repo, built and released automatically. Bump the version first.
+
 ---
 
 Developed by **Mostakim Alam**

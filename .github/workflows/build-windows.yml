@@ -8,6 +8,7 @@
 #   - Actions tab > "Build Windows" > "Run workflow"
 #       -> files appear under the run's "Artifacts", and (with "Publish a Release" ticked,
 #          the default) a Release "vX.Y.Z" is created with the files attached.
+#   - or upload a .zip of the updated source to the repo root -> unpacked, built, released
 #   - or push a tag like v1.2.3 -> same, Release included
 #
 # The version comes from <Version> in FaceGuard/FaceGuard.csproj.
@@ -24,6 +25,11 @@ on:
         default: true
   push:
     tags: ["v*"]
+    branches: [main]
+    paths: ["*.zip"]
+
+concurrency:
+  group: build-${{ github.ref }}
 
 permissions:
   contents: write   # needed to create the Release
@@ -39,6 +45,46 @@ jobs:
     steps:
       - name: Get the code
         uses: actions/checkout@v4
+
+      # Uploading a .zip of the updated source to the repo root (Add file > Upload files) also works:
+      # it is unpacked into the repo, committed, and then built and released below.
+      - name: Unpack an uploaded source zip
+        id: unzip
+        env:
+          MARKER_FILE: "FaceGuard.csproj"
+          MARKER_DEPTH: "1"
+          COPY_ITEMS: "Core;Shared;FaceGuard;Tests;assets/faceguard.ico"
+        run: |
+          $zips = @(Get-ChildItem -File -Filter *.zip)
+          if ($zips.Count -eq 0) { "done=false" >> $env:GITHUB_OUTPUT; exit 0 }
+          foreach ($z in $zips) {
+            $t = Join-Path $env:RUNNER_TEMP ("unz_" + [guid]::NewGuid().ToString("N"))
+            Expand-Archive -LiteralPath $z.FullName -DestinationPath $t
+            $m = Get-ChildItem $t -Recurse -File -Filter $env:MARKER_FILE | Where-Object { $_.FullName -notmatch '__MACOSX|node_modules' } | Sort-Object { $_.FullName.Length } | Select-Object -First 1
+            if (-not $m) { Write-Error "$($z.Name) does not contain $env:MARKER_FILE"; exit 1 }
+            $root = $m.Directory
+            for ($i = 0; $i -lt [int]$env:MARKER_DEPTH; $i++) { $root = $root.Parent }
+            foreach ($item in $env:COPY_ITEMS.Split(';')) {
+              $src = Join-Path $root.FullName $item
+              if (-not (Test-Path -LiteralPath $src)) { continue }
+              if (Test-Path -LiteralPath $src -PathType Container) {
+                if (Test-Path -LiteralPath $item) { Remove-Item -LiteralPath $item -Recurse -Force }
+                Copy-Item -LiteralPath $src -Destination $item -Recurse
+              } else {
+                $dir = Split-Path $item -Parent
+                if ($dir) { New-Item -ItemType Directory -Force -Path $dir | Out-Null }
+                Copy-Item -LiteralPath $src -Destination $item -Force
+              }
+              Write-Host "updated $item"
+            }
+            git rm -q -- $z.Name
+          }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Unpack uploaded source zip"
+          git push origin HEAD:${{ github.ref_name }}
+          "done=true" >> $env:GITHUB_OUTPUT
 
       - name: Set up .NET 8
         uses: actions/setup-dotnet@v4
@@ -91,7 +137,7 @@ jobs:
           retention-days: 30
 
       - name: Publish the GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v') || inputs.release
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.release || steps.unzip.outputs.done == 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('v{0}', steps.ver.outputs.version) }}
