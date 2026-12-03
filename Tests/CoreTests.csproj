@@ -9,6 +9,11 @@
     <Nullable>disable</Nullable>
     <LangVersion>10</LangVersion>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net48'">
+    <!-- the SDK picks a Windows runtime id for .NET Framework exes; restore must know it too -->
+    <RuntimeIdentifiers>win-x86;win-x64</RuntimeIdentifiers>
+    <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
     <Reference Include="System.Xml.Linq" />
   </ItemGroup>

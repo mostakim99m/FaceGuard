@@ -4,6 +4,7 @@
     <OutputType>WinExe</OutputType>
     <!-- .NET Framework 4.8 is built into Windows 10/11: small exe, nothing to install -->
     <TargetFramework>net48</TargetFramework>
+    <RuntimeIdentifiers>win-x86;win-x64</RuntimeIdentifiers>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>disable</Nullable>
