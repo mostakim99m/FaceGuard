@@ -1,54 +1,43 @@
 # FaceGuard Pro
 
-A Windows app that locks your PC when you walk away or someone else sits down. It uses your webcam to recognise your face, and unlocks again when you come back.
+Locks your Windows PC when you walk away or someone else sits down, using your webcam and on-device face recognition.
 
-**Download:** https://github.com/mostakim99m/FaceGuard/releases
+<p align="center"><img src="docs/screenshot.png" alt="FaceGuard Pro" width="760"></p>
 
 ## Features
 
-- **Locks when you leave:** if your face isn't seen for a set time (20 seconds by default), the screen locks.
-- **Stranger detection:** an unknown face in front of the PC locks it. Optionally it can lock even while you are there too.
-- **Unlocks for you:** when you come back it recognises your face and unlocks by itself. A password always works as a fallback.
-- **Easy on the camera:** in *Snapshot* mode the camera opens every few seconds for a couple of frames and closes again, and it is skipped entirely while you are typing or using the mouse. *Continuous* mode catches a stranger in about a second.
-- **Works in the dark:** when the camera can't see anything, keyboard and mouse use count as you being here.
-- **Windows lock as a second step:** if the lock screen stays up for a while (2 minutes by default, 0 = off), Windows itself is locked too.
-- **Two lock screen styles:** *Smart* (big 12-hour clock, status and countdown) and *Classic*.
-- **Hard to get around:** Win, Alt+Tab, Alt+F4 and Ctrl+Esc are blocked while locked, every monitor is covered, and a watchdog locks Windows if FaceGuard is killed while locked.
-- **Admin password** protects the settings and re-registering the face.
-- Tray icon, start with Windows, start minimised.
+- **Presence lock** — locks when your face has not been seen for a set time.
+- **Stranger detection** — locks when an unknown face appears in front of the PC.
+- **Automatic unlock** — recognises you when you return; a password is always available as a fallback.
+- **Low camera use** — snapshot mode checks every few seconds and pauses while you type or use the mouse.
+- **Hard to bypass** — covers all monitors, blocks system shortcuts, and locks Windows if the app is closed.
+- **Admin password** for settings, plus a configurable Windows lock after a timeout.
 
-## How to use
+## Download
 
-1. Download **FaceGuard-Setup-x.y.z.exe** from Releases and run it (no admin rights needed).
-   It runs on the .NET Framework 4.8 that is built into Windows 10/11, so there is nothing else to install.
-   Windows SmartScreen may warn because the app is not code-signed: **More info › Run anyway**.
-2. On first start, set an **unlock password** and an **admin password**. FaceGuard then downloads its two face models (about 37 MB, once) from the OpenCV model zoo.
-3. Click **📸 Register Face**, look at the camera and turn your head a little while it takes the shots. Then press **Start Monitoring**.
-4. Fine-tune in **Settings**. The Dashboard shows the *distance* of each face: lower means more similar. Your own face usually scores 0.10–0.40 and other people 0.65 or more. If you are not recognised well, register your face again in your usual light.
+Get the latest version from **[Releases](https://github.com/mostakim99m/FaceGuard/releases/latest)**:
 
-**Portable:** unzip **FaceGuard-Portable-x.y.z.zip** anywhere, e.g. `E:\`, and run `E:\FaceGuard\FaceGuard.exe`. Settings stay in `%APPDATA%\FaceGuard`, so the installed and portable versions share them.
+| File | Description |
+|---|---|
+| `FaceGuard-Setup-x.y.z.exe` | Installer — per-user, no admin rights needed |
+| `FaceGuard-Portable-x.y.z.zip` | Portable — unzip anywhere and run `FaceGuard.exe` |
 
-If FaceGuard reports an *OpenCvSharpExtern* error on start, install the Microsoft Visual C++ Redistributable (x64): `winget install Microsoft.VCRedist.2015+.x64`
+Requires Windows 10 or 11 (uses the built-in .NET Framework 4.8). Settings are stored in `%APPDATA%\FaceGuard`.
+
+If an *OpenCvSharpExtern* error appears, install the [Microsoft Visual C++ Redistributable (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe).
+
+> Windows SmartScreen may warn on first run because the app is not code-signed: choose **More info › Run anyway**.
+
+## Getting started
+
+1. Install and start FaceGuard; set an unlock password and an admin password.
+2. The face models (~37 MB) download once from the OpenCV model zoo.
+3. Click **Register Face**, then **Start Monitoring**.
 
 ## Building
 
-- **On GitHub:** Actions › **Build Windows** › **Run workflow**. The Setup .exe and portable zip appear under the run's Artifacts and, with *Publish a Release* ticked, as a Release. Pushing a tag like `v4.0.1` does the same.
-  The version comes from `<Version>` in `FaceGuard/FaceGuard.csproj`.
-- **On your PC:** install the .NET SDK (`winget install Microsoft.DotNet.SDK.8`) and double-click `build.bat`. It runs the core tests and builds `dist\FaceGuard\FaceGuard.exe`.
-
-Built with C# / .NET Framework 4.8 (WinForms), OpenCvSharp, YuNet face detection and SFace face recognition.
-
-## Privacy
-
-- Camera frames are analysed **in memory only**. Nothing is recorded, saved or sent anywhere.
-- Your face profile is a short list of numbers (not photos) stored in `%APPDATA%\FaceGuard\data` on your PC.
-- Passwords are stored as salted PBKDF2 hashes, never as plain text.
-- The internet is used only once, to download the two face models.
-
-## বাংলায় সংক্ষেপে
-
-আপনি পিসির সামনে থেকে উঠে গেলে বা অন্য কেউ বসলে ওয়েবক্যামে মুখ চিনে স্ক্রিন লক করে, ফিরে এলে নিজেই খুলে দেয়। Releases থেকে Setup .exe নামিয়ে ইনস্টল করুন, অথবা পোর্টেবল zip যেকোনো ড্রাইভে extract করে চালান। প্রথমবার পাসওয়ার্ড দিয়ে **Register Face** করুন। ক্যামেরার ছবি কোথাও সেভ বা পাঠানো হয় না।
+Run **Actions › Build Windows › Run workflow** to build the installer and portable zip and publish a release (version from `FaceGuard/FaceGuard.csproj`). To build locally, install the .NET SDK and run `build.bat`.
 
 ---
 
-Made by **Mostakim Alam**
+Developed by **Mostakim Alam**
