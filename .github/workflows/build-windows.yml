@@ -55,7 +55,7 @@ jobs:
           Write-Host "FaceGuard Pro $v"
 
       - name: Core logic tests on .NET Framework 4.8 (stops the build if something is broken)
-        run: dotnet run --project Tests\CoreTests.csproj -c Release -f net48
+        run: dotnet run --project Tests\CoreTests.csproj -c Release
 
       - name: Build the app (.NET Framework 4.8, built into Windows 10/11)
         run: |

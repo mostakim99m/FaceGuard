@@ -11,7 +11,7 @@ if errorlevel 1 (
 )
 
 echo [1/2] Running core logic tests...
-dotnet run --project Tests\CoreTests.csproj -c Release -f net48
+dotnet run --project Tests\CoreTests.csproj -c Release
 if errorlevel 1 (
   echo Core tests failed - not building.
   pause

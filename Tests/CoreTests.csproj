@@ -2,17 +2,16 @@
   <!-- Runs on any OS: dotnet run (inside the Tests folder) -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
+    <!-- Windows: test on .NET Framework 4.8, the runtime the apps use. Elsewhere: .NET 8. -->
     <TargetFramework>net8.0</TargetFramework>
-    <!-- on Windows also test on .NET Framework 4.8, the runtime the apps use -->
-    <TargetFrameworks Condition="'$(OS)' == 'Windows_NT'">net8.0;net48</TargetFrameworks>
+    <TargetFramework Condition="'$(OS)' == 'Windows_NT'">net48</TargetFramework>
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>disable</Nullable>
     <LangVersion>10</LangVersion>
   </PropertyGroup>
   <PropertyGroup Condition="'$(TargetFramework)' == 'net48'">
-    <!-- the SDK picks a Windows runtime id for .NET Framework exes; restore must know it too -->
-    <RuntimeIdentifiers>win-x86;win-x64</RuntimeIdentifiers>
-    <Prefer32Bit>false</Prefer32Bit>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <PlatformTarget>x64</PlatformTarget>
   </PropertyGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
     <Reference Include="System.Xml.Linq" />
