@@ -34,4 +34,15 @@
     <PackageReference Include="OpenCvSharp4.Windows" Version="4.10.*" />
   </ItemGroup>
 
+  <!-- Smaller download: OpenCvSharp also copies its native DLLs into dll\x64 + dll\x86 (the copy
+       next to the exe is the one that loads), and the FFmpeg plugin is only for video files -
+       FaceGuard reads the webcam through DirectShow / Media Foundation. -->
+  <Target Name="TrimOpenCvExtras" AfterTargets="Publish">
+    <ItemGroup>
+      <_OpenCvExtra Include="$(PublishDir)opencv_videoio_ffmpeg*.dll;$(PublishDir)OpenCvSharp.WpfExtensions.dll" />
+    </ItemGroup>
+    <Delete Files="@(_OpenCvExtra)" />
+    <RemoveDir Directories="$(PublishDir)dll" />
+  </Target>
+
 </Project>
