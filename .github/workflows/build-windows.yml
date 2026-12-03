@@ -1,0 +1,110 @@
+# FaceGuard Pro - build for Windows on GitHub Actions
+#
+# Runs on a real Windows machine and produces:
+#   FaceGuard-Setup-x.y.z.exe      (installer, no admin rights needed)
+#   FaceGuard-Portable-x.y.z.zip   (unzip anywhere and run FaceGuard.exe)
+#
+# How to start a build:
+#   - Actions tab > "Build Windows" > "Run workflow"
+#       -> files appear under the run's "Artifacts", and (with "Publish a Release" ticked,
+#          the default) a Release "vX.Y.Z" is created with the files attached.
+#   - or push a tag like v1.2.3 -> same, Release included
+#
+# The version comes from <Version> in FaceGuard/FaceGuard.csproj.
+# Developed by Md Mostakim Alam
+
+name: Build Windows
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "Publish a Release (vX.Y.Z from the .csproj) with the files"
+        type: boolean
+        default: true
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write   # needed to create the Release
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Read version
+        id: ver
+        run: |
+          [xml]$proj = Get-Content "FaceGuard\FaceGuard.csproj"
+          $v = @($proj.Project.PropertyGroup | ForEach-Object { $_.Version } | Where-Object { $_ })[0]
+          if (-not $v) { Write-Error "No <Version> in FaceGuard.csproj"; exit 1 }
+          "version=$v" >> $env:GITHUB_OUTPUT
+          Write-Host "FaceGuard Pro $v"
+
+      - name: Core logic tests (stops the build if something is broken)
+        run: dotnet run --project Tests\CoreTests.csproj -c Release
+
+      - name: Build the app (self-contained, runs without installing .NET)
+        run: |
+          dotnet publish FaceGuard\FaceGuard.csproj -c Release -r win-x64 --self-contained true `
+            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:EnableCompressionInSingleFile=true -p:DebugType=none -o dist\app
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Get-ChildItem dist\app | Format-Table Name, Length
+
+      - name: Make the portable zip
+        run: |
+          $v = "${{ steps.ver.outputs.version }}"
+          New-Item -ItemType Directory -Force -Path dist\portable\FaceGuard | Out-Null
+          Copy-Item -Recurse dist\app\* dist\portable\FaceGuard\
+          Copy-Item installer\README.txt dist\portable\FaceGuard\
+          Compress-Archive -Path dist\portable\FaceGuard -DestinationPath "dist\FaceGuard-Portable-$v.zip" -CompressionLevel Optimal
+
+      - name: Make the installer
+        run: |
+          $makensis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+          if (-not (Test-Path $makensis)) {
+            choco install nsis -y --no-progress
+          }
+          & $makensis /V2 "/DVERSION=${{ steps.ver.outputs.version }}" installer\faceguard.nsi
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Upload the files
+        uses: actions/upload-artifact@v4
+        with:
+          name: FaceGuard-${{ steps.ver.outputs.version }}
+          path: |
+            dist/FaceGuard-Setup-*.exe
+            dist/FaceGuard-Portable-*.zip
+          retention-days: 30
+
+      - name: Publish the GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('v{0}', steps.ver.outputs.version) }}
+          target_commitish: ${{ github.sha }}
+          name: FaceGuard Pro ${{ steps.ver.outputs.version }}
+          overwrite_files: true
+          body: |
+            **FaceGuard-Setup-${{ steps.ver.outputs.version }}.exe** - installer (no admin rights needed).
+            **FaceGuard-Portable-${{ steps.ver.outputs.version }}.zip** - unzip anywhere and run `FaceGuard\FaceGuard.exe`.
+
+            Both run on Windows 10/11 x64 without installing .NET.
+            Windows SmartScreen may warn because the app is not code-signed: *More info > Run anyway*.
+          files: |
+            dist/FaceGuard-Setup-*.exe
+            dist/FaceGuard-Portable-*.zip
