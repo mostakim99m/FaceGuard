@@ -145,11 +145,13 @@ jobs:
           name: FaceGuard Pro ${{ steps.ver.outputs.version }}
           overwrite_files: true
           body: |
-            **FaceGuard-Setup-${{ steps.ver.outputs.version }}.exe** - installer (no admin rights needed).
-            **FaceGuard-Portable-${{ steps.ver.outputs.version }}.zip** - unzip anywhere and run `FaceGuard\FaceGuard.exe`.
+            Locks your Windows PC when you walk away or someone else sits down, using your webcam and on-device face recognition.
 
-            Runs on Windows 10/11 with the .NET Framework 4.8 that is already built in - nothing else to install.
-            Windows SmartScreen may warn because the app is not code-signed: *More info > Run anyway*.
+            - **FaceGuard-Setup-${{ steps.ver.outputs.version }}.exe** — installer (no admin rights needed).
+            - **FaceGuard-Portable-${{ steps.ver.outputs.version }}.zip** — unzip anywhere and run `FaceGuard\FaceGuard.exe`.
+
+            Runs on Windows 10/11 with the .NET Framework 4.8 that is already built in — nothing else to install.
+            Windows SmartScreen may warn because the app is not code-signed: *More info › Run anyway*.
           files: |
             dist/FaceGuard-Setup-*.exe
             dist/FaceGuard-Portable-*.zip
