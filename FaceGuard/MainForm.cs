@@ -496,7 +496,7 @@ namespace FaceGuard
                 {
                     if (d.ShowDialog(this) == DialogResult.OK && d.Embeddings.Count >= 5)
                     {
-                        engine.SaveEmbeddings(d.Embeddings, d.Cover);
+                        engine.SaveEmbeddings(d.Embeddings, d.Cover, d.Light);
                         var s2 = settings.Clone();
                         s2.EmbedVersionSaved = FgSettings.EmbedVersion;
                         s2.Save();

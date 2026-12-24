@@ -17,6 +17,8 @@ namespace FaceGuard
         public static readonly string SettingsFile = Path.Combine(DataDir, "settings.json");
         public static readonly string EmbeddingFile = Path.Combine(DataDir, "owner_embeddings.npy");
         public static readonly string OwnerImageFile = Path.Combine(DataDir, "owner_face.jpg");
+        /// <summary>Extra owner references for uneven light (DPAPI): shadowed copies and lighting-flattened faces.</summary>
+        public static readonly string LightFile = Path.Combine(DataDir, "owner_light.bin");
 
         public const string YuNetName = "face_detection_yunet_2023mar.onnx";
         public const string SFaceName = "face_recognition_sface_2021dec.onnx";
@@ -72,7 +74,7 @@ namespace FaceGuard
     {
         public const string DefaultUnlockPw = "1234";
         public const string DefaultAdminPw = "admin";
-        public const int EmbedVersion = 2;
+        public const int EmbedVersion = 3;   // 3: references for uneven light
 
         public string CameraMode = "snapshot";   // snapshot | continuous
         public double CheckInterval = 10;

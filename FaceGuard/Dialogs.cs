@@ -185,6 +185,7 @@ namespace FaceGuard
         volatile bool stop;
 
         public readonly List<float[]> Embeddings = new List<float[]>();
+        public readonly LightRefs Light = new LightRefs();
         public Mat Cover;
 
         public RegisterDialog(FaceEngine engine, int cameraIndex) : base(Palette.Dark)
@@ -288,6 +289,7 @@ namespace FaceGuard
                     return;
                 }
                 Embeddings.Add(emb);
+                try { engine.AddLightRefs(frame, Light); } catch { }
                 if (Cover == null) Cover = frame.Clone();
             }
             int done = Embeddings.Count;
