@@ -124,7 +124,8 @@ jobs:
           if (-not (Test-Path $makensis)) {
             choco install nsis -y --no-progress
           }
-          & $makensis /V2 "/DVERSION=${{ steps.ver.outputs.version }}" installer\faceguard.nsi
+          $vi = "${{ steps.ver.outputs.version }}".Split('.'); while ($vi.Count -lt 4) { $vi += '0' }
+          & $makensis /V2 "/DVERSION=${{ steps.ver.outputs.version }}" "/DVIVERSION=$($vi -join '.')" installer\faceguard.nsi
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
       - name: Upload the files
