@@ -13,7 +13,7 @@
     <RootNamespace>FaceGuard</RootNamespace>
     <ApplicationManifest>..\Shared\app.manifest</ApplicationManifest>
     <ApplicationIcon>..\assets\faceguard.ico</ApplicationIcon>
-    <Version>4.2</Version>
+    <Version>4.3</Version>
     <Product>FaceGuard Pro</Product>
     <Company>Mostakim Alam</Company>
     <PlatformTarget>x64</PlatformTarget>

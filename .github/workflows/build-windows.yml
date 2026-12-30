@@ -12,7 +12,7 @@
 #   - or push a tag like v1.2.3 -> same, Release included
 #
 # The version comes from <Version> in FaceGuard/FaceGuard.csproj.
-# Developed by Md Mostakim Alam
+# Developed by Mostakim Alam
 
 name: Build Windows
 
